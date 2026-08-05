@@ -144,7 +144,11 @@
                                 <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-xl transition-all">
                                     <i class="fa-solid fa-user text-sky-400"></i> Account Settings
                                 </a>
-                                @if(isset(Auth::user()->role) && Auth::user()->role === 'Seller')
+                                 @if(isset(Auth::user()->role) && Auth::user()->role === 'Super Admin')
+                                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-slate-800 rounded-xl transition-all">
+                                        <i class="fa-solid fa-gauge-high"></i> Admin Control Panel
+                                    </a>
+                                @elseif(isset(Auth::user()->role) && Auth::user()->role === 'Seller')
                                     <a href="{{ route('seller.dashboard') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-emerald-400 hover:bg-slate-800 rounded-xl transition-all">
                                         <i class="fa-solid fa-store"></i> Vendor Dashboard
                                     </a>

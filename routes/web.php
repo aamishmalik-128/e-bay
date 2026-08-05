@@ -6,7 +6,12 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\VendorController as AdminVendor;
+use App\Http\Controllers\Admin\CategoryController as AdminCategory;
+use App\Http\Controllers\Admin\CommissionController as AdminCommission;
+use App\Http\Controllers\Admin\DisputeController as AdminDispute;
+use App\Http\Controllers\Admin\PayoutController as AdminPayout;
 // Homepage route
 Route::get('/', function () {
     return view('welcome');
@@ -28,6 +33,34 @@ Route::middleware('guest')->group(function(){
 });
 
 
+
+Route::middleware(['auth', 'role:Super Admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
+    
+    // Vendor Store Management
+    Route::get('/vendors', [AdminVendor::class, 'index'])->name('vendors.index');
+    Route::post('/vendors/{store}/status', [AdminVendor::class, 'updateStatus'])->name('vendors.status');
+    
+    // Category Management
+    Route::resource('categories', AdminCategory::class)->except(['create', 'edit', 'show']);
+
+    // Commission Settings
+    Route::get('/commissions', [AdminCommission::class, 'index'])->name('commissions.index');
+    Route::post('/commissions/global', [AdminCommission::class, 'updateGlobalCommission'])->name('commissions.global');
+    Route::post('/commissions/category/{category}', [AdminCommission::class, 'updateCategoryCommission'])->name('commissions.category');
+    Route::post('/commissions/store/{store}', [AdminCommission::class, 'updateStoreCommission'])->name('commissions.store');
+
+    // Disputes & Chat Logs
+    Route::get('/disputes', [AdminDispute::class, 'index'])->name('disputes.index');
+    Route::get('/disputes/{dispute}', [AdminDispute::class, 'show'])->name('disputes.show');
+    Route::post('/disputes/{dispute}/resolve', [AdminDispute::class, 'resolve'])->name('disputes.resolve');
+
+    // Escrow Payouts
+    Route::get('/payouts', [AdminPayout::class, 'index'])->name('payouts.index');
+    Route::post('/payouts/{payout}/process', [AdminPayout::class, 'process'])->name('payouts.process');
+});
+
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     
@@ -37,9 +70,8 @@ Route::middleware('auth')->group(function () {
 });
 
 
-// Temporary Dashboard Placeholder Routes
+// Seller & Rider Dashboard Placeholder Routes
 Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/dashboard', fn() => 'Super Admin Dashboard')->name('admin.dashboard');
     Route::get('/seller/dashboard', fn() => 'Seller Dashboard')->name('seller.dashboard');
     Route::get('/rider/dashboard', fn() => 'Rider Dashboard')->name('rider.dashboard');
 });
