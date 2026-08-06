@@ -15,6 +15,10 @@ class ChatController extends Controller
         $user = Auth::user();
         $store = $user->store;
 
+        if (!$store) {
+            return redirect()->route('seller.store.edit')->with('warning', 'Please complete your store profile settings first.');
+        }
+
         // Fetch recent chat conversations for this store
         $conversations = ChatMessage::whereHas('order', function ($query) use ($store) {
             $query->where('store_id', $store->id);

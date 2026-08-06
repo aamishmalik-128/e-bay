@@ -27,5 +27,9 @@ class Payout extends Model
     {
         return $this->belongsTo(User::class);
     }
-}
 
+    public function store()
+    {
+        return $this->hasOneThrough(Store::class, User::class, 'id', 'user_id', 'user_id', 'id');
+    }
+}

@@ -87,7 +87,7 @@
 
                 <!-- Desktop Search Bar -->
                 <div class="hidden md:flex flex-1 max-w-2xl mx-4">
-                    <form action="{{ url('/') }}" method="GET" class="w-full relative">
+                    <form action="{{ route('catalog.index') }}" method="GET" class="w-full relative">
                         <div class="relative flex items-center">
                             <i class="fa-solid fa-magnifying-glass text-slate-500 absolute left-4"></i>
                             <input type="text" name="search" placeholder="Search electronics, sneakers, collectibles, motors..." 
@@ -101,13 +101,14 @@
 
                 <!-- Right Action Nav -->
                 <div class="hidden md:flex items-center gap-3">
-                    <a href="#" class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-sky-400 hover:border-sky-500/40 transition-all relative" title="Wishlist">
+                    <a href="{{ route('wishlist.index') }}" class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-rose-400 hover:border-rose-500/40 transition-all relative" title="Wishlist">
                         <i class="fa-regular fa-heart"></i>
-                        <span class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">2</span>
                     </a>
-                    <a href="#" class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-sky-400 hover:border-sky-500/40 transition-all relative me-2" title="Cart">
+                    <a href="{{ route('cart.index') }}" class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-sky-400 hover:border-sky-500/40 transition-all relative me-2" title="Cart">
                         <i class="fa-solid fa-cart-shopping"></i>
-                        <span class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+                        @if(session('cart') && count(session('cart')) > 0)
+                            <span class="absolute -top-1 -right-1 bg-emerald-500 text-slate-950 font-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center">{{ count(session('cart')) }}</span>
+                        @endif
                     </a>
 
                     @guest
@@ -141,10 +142,18 @@
                                         <p class="text-[11px] text-slate-400 truncate">{{ Auth::user()->email }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-xl transition-all">
-                                    <i class="fa-solid fa-user text-sky-400"></i> Account Settings
+
+                                <a href="{{ route('buyer.orders.index') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 rounded-xl transition-all">
+                                    <i class="fa-solid fa-box text-sky-400"></i> My Orders History
                                 </a>
-                                 @if(isset(Auth::user()->role) && Auth::user()->role === 'Super Admin')
+                                <a href="{{ route('wishlist.index') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 rounded-xl transition-all">
+                                    <i class="fa-solid fa-heart text-rose-400"></i> Saved Wishlist
+                                </a>
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-xl transition-all">
+                                    <i class="fa-solid fa-user text-slate-400"></i> Account Settings
+                                </a>
+
+                                @if(isset(Auth::user()->role) && Auth::user()->role === 'Super Admin')
                                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-slate-800 rounded-xl transition-all">
                                         <i class="fa-solid fa-gauge-high"></i> Admin Control Panel
                                     </a>
@@ -179,7 +188,7 @@
 
             <!-- Mobile Menu Dropdown -->
             <div x-show="mobileMenu" x-transition class="md:hidden pb-6 pt-2 border-t border-slate-800">
-                <form action="{{ url('/') }}" method="GET" class="mb-4">
+                <form action="{{ route('catalog.index') }}" method="GET" class="mb-4">
                     <div class="relative flex items-center">
                         <input type="text" name="search" placeholder="Search products..." 
                                class="w-full bg-slate-900 border border-slate-800 text-slate-100 text-sm rounded-xl pl-4 pr-10 py-2.5">
@@ -191,8 +200,17 @@
                         <a href="{{ route('login') }}" class="text-center font-semibold text-slate-300 border border-slate-800 bg-slate-900 py-2.5 rounded-xl">Sign In</a>
                         <a href="{{ route('register') }}" class="text-center font-semibold text-white bg-sky-500 py-2.5 rounded-xl">Register</a>
                     @else
+                        <a href="{{ route('buyer.orders.index') }}" class="text-sm font-semibold text-slate-300 bg-slate-900 p-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-box text-sky-400"></i> My Orders History
+                        </a>
+                        <a href="{{ route('wishlist.index') }}" class="text-sm font-semibold text-slate-300 bg-slate-900 p-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-heart text-rose-400"></i> Saved Wishlist
+                        </a>
+                        <a href="{{ route('cart.index') }}" class="text-sm font-semibold text-slate-300 bg-slate-900 p-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-cart-shopping text-emerald-400"></i> Cart ({{ session('cart') ? count(session('cart')) : 0 }})
+                        </a>
                         <a href="{{ route('profile.edit') }}" class="text-sm font-semibold text-slate-300 bg-slate-900 p-3 rounded-xl flex items-center gap-2">
-                            <i class="fa-solid fa-user text-sky-400"></i> Account Settings
+                            <i class="fa-solid fa-user text-slate-400"></i> Account Settings
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -210,21 +228,40 @@
     <div class="bg-slate-900/60 border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="flex items-center gap-2 overflow-x-auto py-2.5 no-scrollbar text-xs font-medium">
-                <a href="#deals" class="whitespace-nowrap px-4 py-1.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 flex items-center gap-1.5 font-semibold">
-                    <i class="fa-solid fa-fire text-rose-500"></i> Daily Deals
+                <a href="{{ route('catalog.index') }}" class="whitespace-nowrap px-4 py-1.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 flex items-center gap-1.5 font-semibold">
+                    <i class="fa-solid fa-border-all"></i> All Products
                 </a>
-                <a href="#categories" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Electronics</a>
-                <a href="#categories" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Fashion & Kicks</a>
-                <a href="#categories" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Motors & Parts</a>
-                <a href="#categories" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Collectibles</a>
-                <a href="#categories" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Home & Garden</a>
-                <a href="#vendors" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Verified Vendors</a>
+                <a href="{{ route('catalog.index', ['category' => 'electronics']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Electronics</a>
+                <a href="{{ route('catalog.index', ['category' => 'fashion']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Fashion & Kicks</a>
+                <a href="{{ route('catalog.index', ['category' => 'motors']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Motors & Parts</a>
+                <a href="{{ route('catalog.index', ['category' => 'collectibles']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Collectibles</a>
             </div>
         </div>
     </div>
 
     <!-- Main View Content -->
-    <main class="flex-grow">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6">
+
+        @if(session('success'))
+            <div class="mt-6 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-2xl p-4 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-sm"></i> {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('warning'))
+            <div class="mt-6 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-2xl p-4 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-sm"></i> {{ session('warning') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mt-6 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-2xl p-4 text-xs font-medium space-y-1">
+                @foreach ($errors->all() as $error)
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-xmark"></i> {{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
         @yield('content')
     </main>
 

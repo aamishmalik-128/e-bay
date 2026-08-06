@@ -29,7 +29,7 @@
                                 <td class="p-3.5 font-bold text-sky-400">#PAY-{{ $payout->id }}</td>
                                 <td class="p-3.5">
                                     <div class="font-semibold text-white">{{ $payout->user->name ?? 'Vendor User' }}</div>
-                                    <div class="text-[11px] text-slate-500">{{ $payout->store->store_name ?? 'Store #' . $payout->store_id }}</div>
+                                    <div class="text-[11px] text-slate-500">{{ $payout->store->name ?? ($payout->user && $payout->user->store ? $payout->user->store->name : 'Merchant') }}</div>
                                 </td>
                                 <td class="p-3.5 font-heading font-extrabold text-emerald-400 text-sm">
                                     ${{ number_format($payout->amount, 2) }}
@@ -37,8 +37,8 @@
                                 <td class="p-3.5">
                                     @if($payout->status === 'pending')
                                         <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Pending</span>
-                                    @elseif($payout->status === 'paid')
-                                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Paid</span>
+                                    @elseif(in_array($payout->status, ['paid', 'processed', 'approved']))
+                                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Processed</span>
                                     @else
                                         <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">{{ $payout->status }}</span>
                                     @endif

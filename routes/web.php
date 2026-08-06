@@ -19,10 +19,45 @@ use App\Http\Controllers\Seller\OrderController as SellerOrder;
 use App\Http\Controllers\Seller\ChatController as SellerChat;
 use App\Http\Controllers\Seller\FinancialController as SellerFinancial;
 
-// Homepage route
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+use App\Http\Controllers\Buyer\ProductCatalogController as CatalogController;
+use App\Http\Controllers\Buyer\CartController;
+use App\Http\Controllers\Buyer\WishlistController;
+use App\Http\Controllers\Buyer\CheckoutController;
+use App\Http\Controllers\Buyer\OrderHistoryController;
+use App\Http\Controllers\Buyer\ReviewController;
+use App\Http\Controllers\Buyer\DisputeTicketController;
+
+// Public Shopping Routes
+Route::get('/', [CatalogController::class, 'home'])->name('home');
+Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/product/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
+
+// Cart Routes
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
+Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
+
+// Wishlist Routes (Protected by Auth)
+Route::middleware('auth')->group(function () {
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+});
+
+// Buyer Protected Routes (Checkout, Orders, Reviews, Disputes)
+Route::middleware('auth')->group(function () {
+    // Checkout & Payment
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+
+    // Order History
+    Route::get('/my-orders', [OrderHistoryController::class, 'index'])->name('buyer.orders.index');
+    Route::get('/my-orders/{order}', [OrderHistoryController::class, 'show'])->name('buyer.orders.show');
+
+    // Reviews & Disputes
+    Route::post('/review/store', [ReviewController::class, 'store'])->name('buyer.reviews.store');
+    Route::post('/dispute/store', [DisputeTicketController::class, 'store'])->name('buyer.disputes.store');
+});
 
 //guest authentication routes
 Route::middleware('guest')->group(function(){
