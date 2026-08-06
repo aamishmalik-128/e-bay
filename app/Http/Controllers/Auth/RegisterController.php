@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Str;
+use Illuminate\Support\Str;
 
 class RegisterController extends Controller
 {
@@ -16,40 +16,38 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-
     public function register(Request $request){
         $request->validate([
-            'name'=>'required | string |max:255',
-            'email'=>'required|string|email|max:255|unique:users',
-            'phone'=>'required|string|min:8',
-            'role'=>'required|in:Buyer,Seller,Deelivery Guy',
-            'store_name'=>'required_if:role,Seller|nullable|string|255',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
+            'phone' => 'required|string|min:8',
+            'role' => 'required|in:Buyer,Seller,Delivery Guy',
+            'store_name' => 'required_if:role,Seller|nullable|string|max:255',
         ]);
 
-        $user= User::create([
-            'name'=>$request->name,
-            'email'=>$request->email,
-            'password'=>Hash::make($request->password),
-            'phone'=>$request->phone,
-            'status'=>$request->role === 'Seller'?'pending':'active',
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'phone' => $request->phone,
+            'status' => $request->role === 'Seller' ? 'pending' : 'active',
         ]);
 
         $user->assignRole($request->role);
 
-        //auto creation of store if its seller
-
-        if($request->role ==='Seller'){
+        // Auto creation of store if role is Seller
+        if ($request->role === 'Seller') {
             Store::create([
-                'user_id'=>$user->id,
-                'name'=>$request->store_name,
-                'slug'=>Str::slug($request->store_nme) . '-' . time(),
+                'user_id' => $user->id,
+                'name' => $request->store_name,
+                'slug' => Str::slug($request->store_name) . '-' . time(),
                 'status' => 'pending'
             ]);
         }
 
-         Auth::login($user);
+        Auth::login($user);
         return $this->redirectUserBasedOnRole($user);
-
     }
 
     protected function redirectUserBasedOnRole($user)
@@ -61,6 +59,7 @@ class RegisterController extends Controller
         } elseif ($user->hasRole('Delivery Guy')) {
             return redirect()->route('rider.dashboard');
         }
-        return redirect()->route('admin.dashboard');
+        return redirect()->route('home');
     }
 }
+
