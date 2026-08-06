@@ -26,6 +26,12 @@ use App\Http\Controllers\Buyer\CheckoutController;
 use App\Http\Controllers\Buyer\OrderHistoryController;
 use App\Http\Controllers\Buyer\ReviewController;
 use App\Http\Controllers\Buyer\DisputeTicketController;
+use App\Http\Controllers\Buyer\LiveTrackingController;
+
+use App\Http\Controllers\Rider\DashboardController as RiderDashboard;
+use App\Http\Controllers\Rider\OrderPoolController as RiderPool;
+use App\Http\Controllers\Rider\DeliveryProgressController as RiderDelivery;
+use App\Http\Controllers\Rider\GpsBroadcasterController;
 
 // Public Shopping Routes
 Route::get('/', [CatalogController::class, 'home'])->name('home');
@@ -134,7 +140,26 @@ Route::middleware(['auth', 'role:Seller'])->prefix('seller')->name('seller.')->g
 });
 
 
-// Rider Dashboard Placeholder Route
+// Rider Delivery Routes
+Route::middleware(['auth', 'role:Delivery Guy'])->prefix('rider')->name('rider.')->group(function () {
+    Route::get('/dashboard', [RiderDashboard::class, 'index'])->name('dashboard');
+    
+    // Order Pool & Task Acceptance
+    Route::get('/pool', [RiderPool::class, 'index'])->name('pool.index');
+    Route::post('/pool/{order}/accept', [RiderPool::class, 'acceptTask'])->name('pool.accept');
+
+    // Delivery Progress & Photo Proof
+    Route::get('/delivery/{order}', [RiderDelivery::class, 'show'])->name('delivery.show');
+    Route::post('/delivery/{order}/status', [RiderDelivery::class, 'updateStatus'])->name('delivery.status');
+});
+
+// Rider GPS Broadcaster Routes
+Route::middleware(['auth', 'role:Delivery Guy'])->group(function () {
+    Route::get('/rider/broadcast/{order}', [GpsBroadcasterController::class, 'showBroadcaster'])->name('rider.broadcast.view');
+    Route::post('/rider/broadcast/{order}', [GpsBroadcasterController::class, 'broadcast'])->name('rider.broadcast.send');
+});
+
+// Buyer Live Tracking Route
 Route::middleware(['auth'])->group(function () {
-    Route::get('/rider/dashboard', fn() => 'Rider Dashboard')->name('rider.dashboard');
+    Route::get('/tracking/{order}', [LiveTrackingController::class, 'show'])->name('buyer.tracking.show');
 });
