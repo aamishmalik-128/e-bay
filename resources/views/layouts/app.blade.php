@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Prevent Browser Back-Button Cache of Stale Form Pages -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>{{ config('app.name', 'eBay') }} — Premier Multi-Vendor Marketplace</title>
 
     <!-- Tailwind CSS CDN -->
@@ -228,13 +232,15 @@
     <div class="bg-slate-900/60 border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="flex items-center gap-2 overflow-x-auto py-2.5 no-scrollbar text-xs font-medium">
-                <a href="{{ route('catalog.index') }}" class="whitespace-nowrap px-4 py-1.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 flex items-center gap-1.5 font-semibold">
+                <a href="{{ route('catalog.index') }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ !request('category') ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} flex items-center gap-1.5 font-semibold">
                     <i class="fa-solid fa-border-all"></i> All Products
                 </a>
-                <a href="{{ route('catalog.index', ['category' => 'electronics']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Electronics</a>
-                <a href="{{ route('catalog.index', ['category' => 'fashion']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Fashion & Kicks</a>
-                <a href="{{ route('catalog.index', ['category' => 'motors']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Motors & Parts</a>
-                <a href="{{ route('catalog.index', ['category' => 'collectibles']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Collectibles</a>
+                <a href="{{ route('catalog.index', ['category' => 'Electronics']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ request('category') == 'Electronics' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} transition-all">Electronics</a>
+                <a href="{{ route('catalog.index', ['category' => 'Fashion']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ request('category') == 'Fashion' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} transition-all">Fashion & Wear</a>
+                <a href="{{ route('catalog.index', ['category' => 'Kids']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ request('category') == 'Kids' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} transition-all">Kids & Toys</a>
+                <a href="{{ route('catalog.index', ['category' => 'Motors']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ request('category') == 'Motors' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} transition-all">Motors & Parts</a>
+                <a href="{{ route('catalog.index', ['category' => 'Collectibles']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ request('category') == 'Collectibles' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} transition-all">Collectibles</a>
+                <a href="{{ route('catalog.index', ['category' => 'Home']) }}" class="whitespace-nowrap px-4 py-1.5 rounded-full {{ request('category') == 'Home' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/30 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800' }} transition-all">Home & Garden</a>
             </div>
         </div>
     </div>
@@ -312,7 +318,65 @@
                 </div>
             </div>
         </div>
-    </footer>
+    <!-- Floating Robot Assistant Support Widget -->
+    <div x-data="{ open: false, messages: ['Hello! I am your platform mascot assistant. Need help with orders, seller registration, or live tracking?'], inputMsg: '' }" 
+         class="fixed bottom-6 right-6 z-50">
+        
+        <!-- Chat Modal Window -->
+        <div x-show="open" x-transition 
+             class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-2xl mb-4 w-80 space-y-4">
+            
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-bold text-sm text-white">RoboAssist AI</h4>
+                        <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
+                        </span>
+                    </div>
+                </div>
+                <button @click="open = false" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
 
+            <!-- Chat Messages Container -->
+            <div class="space-y-3 max-h-60 overflow-y-auto no-scrollbar text-xs">
+                <template x-for="(msg, idx) in messages" :key="idx">
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-2xl text-slate-300 leading-relaxed" x-text="msg"></div>
+                </template>
+            </div>
+
+            <!-- Input Box -->
+            <form @submit.prevent="if(inputMsg.trim()){ messages.push('You: ' + inputMsg); messages.push('RoboAssist: Thanks for your query! Our support team and live tracking system are active.'); inputMsg = ''; }">
+                <div class="relative flex items-center">
+                    <input type="text" x-model="inputMsg" placeholder="Ask a question..." 
+                           class="w-full bg-slate-950 border border-slate-800 text-white text-xs rounded-xl pl-3 pr-10 py-2.5 focus:outline-none focus:border-sky-500">
+                    <button type="submit" class="absolute right-2 text-sky-400 hover:text-sky-300 p-1">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Floating Launcher Button -->
+        <button @click="open = !open" 
+                class="w-14 h-14 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-2xl shadow-sky-500/30 flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-sky-400/30">
+            <i class="fa-solid fa-robot text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Prevent Back-Forward Cache of Stale Forms -->
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (performance && performance.getEntriesByType("navigation")[0]?.type === "back_forward")) {
+                window.location.reload();
+            }
+        });
+    </script>
 </body>
 </html>

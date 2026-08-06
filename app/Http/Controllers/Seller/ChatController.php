@@ -57,6 +57,9 @@ class ChatController extends Controller
             'message' => $request->message,
         ]);
 
+        // Dispatch real-time WebSocket event via Reverb
+        broadcast(new \App\Events\ChatMessageSent($chat))->toOthers();
+
         return back()->with('success', 'Message sent.');
     }
 }

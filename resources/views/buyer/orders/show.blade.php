@@ -42,15 +42,20 @@
             </div>
         </div>
 
-        @if(!$order->dispute)
-            <button @click="openDispute = !openDispute" class="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold text-xs rounded-xl transition-all whitespace-nowrap">
-                <i class="fa-solid fa-triangle-exclamation me-1"></i> File Complaint / Dispute
-            </button>
-        @else
-            <div class="px-4 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl text-xs font-bold">
-                Dispute Status: {{ ucfirst($order->dispute->status) }}
-            </div>
-        @endif
+        <div class="flex items-center gap-2">
+            <a href="{{ route('buyer.chat.show', $order) }}" class="px-4 py-2 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 font-bold text-xs rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-comments me-1"></i> Chat with Vendor
+            </a>
+            @if(!$order->dispute)
+                <button @click="openDispute = !openDispute" class="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold text-xs rounded-xl transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> File Complaint / Dispute
+                </button>
+            @else
+                <div class="px-4 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl text-xs font-bold">
+                    Dispute Status: {{ ucfirst($order->dispute->status) }}
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- Dispute Submission Modal / Box -->

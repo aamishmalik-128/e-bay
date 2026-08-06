@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Prevent Browser Back-Button Cache of Stale Form Pages -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'eBay') }} — Rider Delivery Portal</title>
 
@@ -156,5 +160,13 @@
         &copy; {{ date('Y') }} eBay Express Rider Fulfillment Portal. All rights reserved.
     </footer>
 
+    <!-- Prevent Back-Forward Cache of Stale Forms -->
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (performance && performance.getEntriesByType("navigation")[0]?.type === "back_forward")) {
+                window.location.reload();
+            }
+        });
+    </script>
 </body>
 </html>

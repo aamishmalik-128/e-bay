@@ -111,4 +111,42 @@
     </div>
 
 </div>
+
+@if($activeOrder)
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const orderId = {{ $activeOrder->id }};
+    const currentUserId = {{ Auth::id() }};
+    const chatContainer = document.querySelector('.overflow-y-auto.min-h-\\[320px\\]');
+
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    if (window.Echo) {
+        window.Echo.private('chat.' + orderId)
+            .listen('.message.sent', (e) => {
+                const isMe = e.message.sender_id === currentUserId;
+                const senderName = e.message.sender ? e.message.sender.name : 'Buyer';
+                
+                const msgHtml = `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[10px] text-slate-400 font-semibold">${senderName}</span>
+                            <span class="text-[10px] text-slate-500">Just now</span>
+                        </div>
+                        <div class="max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-md ${isMe ? 'bg-emerald-500 text-slate-950 font-medium rounded-tr-none' : 'bg-slate-950 border border-slate-800 text-slate-100 rounded-tl-none'}">
+                            ${e.message.message}
+                        </div>
+                    </div>
+                `;
+                if (chatContainer) {
+                    chatContainer.insertAdjacentHTML('beforeend', msgHtml);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            });
+    }
+});
+</script>
+@endif
 @endsection

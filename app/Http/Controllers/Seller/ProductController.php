@@ -42,7 +42,9 @@ class ProductController extends Controller
             'base_price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'sku' => 'required|string|unique:products,sku',
-            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'image_urls' => 'nullable|string',
+            'image_url' => 'nullable|string',
             'variants' => 'nullable|array',
             'variants.*.name' => 'required_with:variants|string',
             'variants.*.sku' => 'required_with:variants|string',
@@ -51,9 +53,30 @@ class ProductController extends Controller
         ]);
 
         $imagePaths = [];
+
+        // 1. Process multiple file uploads (unlimited photos allowed)
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $imagePaths[] = $image->store('products', 'public');
+            }
+        }
+
+        // 2. Process multiple image URLs (separated by line break or comma)
+        if ($request->filled('image_urls')) {
+            $urls = preg_split('/\r\n|\r|\n|,/', $request->image_urls);
+            foreach ($urls as $url) {
+                $trimmed = trim($url);
+                if (!empty($trimmed)) {
+                    $imagePaths[] = $trimmed;
+                }
+            }
+        }
+
+        // 3. Single image URL fallback
+        if ($request->filled('image_url')) {
+            $trimmed = trim($request->image_url);
+            if (!empty($trimmed) && !in_array($trimmed, $imagePaths)) {
+                $imagePaths[] = $trimmed;
             }
         }
 
@@ -83,12 +106,11 @@ class ProductController extends Controller
             }
         }
 
-        return redirect()->route('seller.products.index')->with('success', 'Product created successfully.');
+        return redirect()->route('seller.products.index')->with('success', 'Product created successfully with ' . count($imagePaths) . ' image(s).');
     }
 
     public function edit(Product $product)
     {
-        // Ensure vendor owns this product
         if ($product->store_id !== Auth::user()->store->id) {
             abort(403);
         }
@@ -112,14 +134,36 @@ class ProductController extends Controller
             'base_price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'sku' => 'required|string|unique:products,sku,' . $product->id,
-            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'image_urls' => 'nullable|string',
+            'image_url' => 'nullable|string',
             'is_active' => 'boolean'
         ]);
 
         $imagePaths = $product->images ?? [];
+
+        // Add new file uploads
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $imagePaths[] = $image->store('products', 'public');
+            }
+        }
+
+        // Add new image URLs
+        if ($request->filled('image_urls')) {
+            $urls = preg_split('/\r\n|\r|\n|,/', $request->image_urls);
+            foreach ($urls as $url) {
+                $trimmed = trim($url);
+                if (!empty($trimmed) && !in_array($trimmed, $imagePaths)) {
+                    $imagePaths[] = $trimmed;
+                }
+            }
+        }
+
+        if ($request->filled('image_url')) {
+            $trimmed = trim($request->image_url);
+            if (!empty($trimmed) && !in_array($trimmed, $imagePaths)) {
+                $imagePaths[] = $trimmed;
             }
         }
 

@@ -64,8 +64,8 @@
                         <tr class="hover:bg-slate-800/40 transition-all">
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-3">
-                                    @if($product->images && count($product->images) > 0)
-                                        <img src="{{ asset('storage/' . $product->images[0]) }}" alt="{{ $product->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0">
+                                    @if($product->main_image)
+                                        <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0">
                                     @else
                                         <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-600 shrink-0">
                                             <i class="fa-solid fa-box text-lg"></i>

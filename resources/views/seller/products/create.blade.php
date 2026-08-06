@@ -105,12 +105,32 @@
             </template>
         </div>
 
-        <!-- Product Images -->
-        <div class="pt-4 border-t border-slate-800">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Product Gallery Images</label>
-            <input type="file" name="images[]" multiple accept="image/*" 
-                   class="w-full text-xs text-slate-400 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700">
-            <p class="text-[11px] text-slate-500 mt-1">Select one or multiple product photos.</p>
+        <!-- Product Gallery Images & Web URLs -->
+        <div class="pt-4 border-t border-slate-800 space-y-4">
+            <div>
+                <h4 class="font-heading font-bold text-white text-sm">Product Gallery Images (Unlimited Photos Allowed)</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Upload multiple image files at once (1 to 24+ images) OR paste web image URLs.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">
+                        <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload Multiple Image Files
+                    </label>
+                    <input type="file" name="images[]" multiple accept="image/*" 
+                           class="w-full text-xs text-slate-400 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700">
+                    <span class="text-[10px] text-slate-500 block">Select multiple files (Hold Ctrl/Cmd to choose 1, 12, 24+ images).</span>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-sky-400">
+                        <i class="fa-solid fa-link me-1"></i> Or Paste Multiple Direct Image Web URLs
+                    </label>
+                    <textarea name="image_urls" rows="3" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg&#10;https://example.com/image3.jpg" 
+                              class="w-full bg-slate-900 border border-slate-800 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-sky-500 font-mono">{{ old('image_urls') }}</textarea>
+                    <span class="text-[10px] text-slate-500 block">Enter 1 URL per line or separate with commas.</span>
+                </div>
+            </div>
         </div>
 
         <!-- Submit Button -->

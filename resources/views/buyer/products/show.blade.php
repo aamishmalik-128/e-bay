@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12" x-data="{ selectedVariant: null, activeImg: '{{ !empty($product->images) ? asset('storage/' . $product->images[0]) : '' }}' }">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12" x-data="{ selectedVariant: null, activeImg: '{{ $product->main_image ?? '' }}' }">
 
     <!-- Product Overview Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
@@ -9,8 +9,8 @@
         <!-- Left Column: Image Gallery -->
         <div class="space-y-4">
             <div class="aspect-square bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden flex items-center justify-center relative shadow-2xl">
-                @if($product->images && count($product->images) > 0)
-                    <img :src="activeImg || '{{ asset('storage/' . $product->images[0]) }}'" alt="{{ $product->name }}" class="w-full h-full object-cover transition-all duration-300">
+                @if($product->main_image)
+                    <img :src="activeImg || '{{ $product->main_image }}'" alt="{{ $product->name }}" class="w-full h-full object-cover transition-all duration-300">
                 @else
                     <div class="text-slate-700 flex flex-col items-center gap-2">
                         <i class="fa-solid fa-box-open text-6xl"></i>
@@ -20,12 +20,12 @@
             </div>
 
             <!-- Image Thumbnails -->
-            @if($product->images && count($product->images) > 1)
+            @if($product->image_urls && count($product->image_urls) > 1)
                 <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-                    @foreach($product->images as $img)
-                        <button type="button" @click="activeImg = '{{ asset('storage/' . $img) }}'" 
+                    @foreach($product->image_urls as $img)
+                        <button type="button" @click="activeImg = '{{ $img }}'" 
                                 class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shrink-0 hover:border-sky-500 transition-all">
-                            <img src="{{ asset('storage/' . $img) }}" alt="Thumbnail" class="w-full h-full object-cover">
+                            <img src="{{ $img }}" alt="Thumbnail" class="w-full h-full object-cover">
                         </button>
                     @endforeach
                 </div>
@@ -91,9 +91,11 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Select Option / Variant:</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             @foreach($product->variants as $variant)
-                                <label class="border rounded-2xl p-3 cursor-pointer text-center transition-all bg-slate-900 border-slate-800 hover:border-sky-500">
-                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" class="hidden">
-                                    <span class="block text-xs font-bold text-white">{{ $variant->name }}</span>
+                                <label @click="selectedVariant = '{{ $variant->id }}'" 
+                                       :class="selectedVariant == '{{ $variant->id }}' ? 'border-sky-500 bg-sky-500/15 text-white shadow-lg' : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'"
+                                       class="border rounded-2xl p-3 cursor-pointer text-center transition-all">
+                                    <input type="radio" name="product_variant_id" value="{{ $variant->id }}" x-model="selectedVariant" class="hidden">
+                                    <span class="block text-xs font-bold">{{ $variant->name }}</span>
                                     @if($variant->additional_price > 0)
                                         <span class="block text-[10px] text-emerald-400">+${{ number_format($variant->additional_price, 2) }}</span>
                                     @endif
@@ -127,6 +129,10 @@
                         <i class="fa-solid fa-heart text-rose-400"></i> Save to Wishlist
                     </button>
                 </form>
+            @else
+                <a href="{{ route('login') }}" class="w-full py-3 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-2xl transition-all flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-heart text-rose-400"></i> Sign In to Save Wishlist
+                </a>
             @endauth
 
             <!-- Description -->

@@ -4,68 +4,91 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
 
     <!-- Header -->
-    <div>
-        <h1 class="font-heading font-black text-3xl text-white">Your Saved Wishlist</h1>
-        <p class="text-xs text-slate-400 mt-1">Keep track of items you want to purchase later.</p>
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="font-heading font-black text-3xl text-white">Your Saved Wishlist</h1>
+            <p class="text-xs text-slate-400 mt-1">Keep track of items you want to purchase later.</p>
+        </div>
+        <a href="{{ route('catalog.index') }}" class="text-xs font-bold text-sky-400 hover:text-sky-300">
+            Browse Catalog &rarr;
+        </a>
     </div>
 
     @if($wishlists->count() > 0)
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <!-- Sleek Compact 2-Column Mobile / 4-Column Desktop Cards Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             @foreach($wishlists as $wish)
                 @php $product = $wish->product; @endphp
                 @if($product)
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden flex flex-col justify-between group hover:border-slate-700 transition-all shadow-xl">
-                        <div class="relative">
-                            <a href="{{ route('catalog.show', $product->slug) }}" class="block aspect-square overflow-hidden bg-slate-950">
-                                @if($product->images && count($product->images) > 0)
-                                    <img src="{{ asset('storage/' . $product->images[0]) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-slate-700">
-                                        <i class="fa-solid fa-box-open text-4xl"></i>
-                                    </div>
-                                @endif
-                            </a>
-
-                            <!-- Remove Button -->
-                            <form action="{{ route('wishlist.toggle') }}" method="POST" class="absolute top-3 right-3">
-                                @csrf
-                                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                <button type="submit" class="w-9 h-9 rounded-full bg-rose-500/20 backdrop-blur-md border border-rose-500/40 flex items-center justify-center text-rose-400 hover:bg-rose-500 hover:text-white transition-all" title="Remove from Wishlist">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </form>
-
-                            @if($product->store)
-                                <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[10px] font-bold text-slate-300 px-2.5 py-1 rounded-full flex items-center gap-1">
-                                    <i class="fa-solid fa-store text-sky-400"></i> {{ $product->store->name }}
+                    <div onclick="window.location.href='{{ route('catalog.show', $product->slug) }}'" 
+                         class="bg-slate-900/80 border border-slate-800/80 rounded-2xl overflow-hidden flex flex-col hover:border-sky-500/40 transition-all duration-300 shadow-xl cursor-pointer group">
+                        
+                        <!-- Image Container (h-40 on mobile, h-36 on desktop) -->
+                        <div class="h-40 sm:h-36 bg-slate-950 flex items-center justify-center p-2 sm:p-2.5 relative overflow-hidden">
+                            @if($product->main_image)
+                                <img src="{{ $product->main_image }}" alt="{{ $product->name }}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300">
+                            @else
+                                <div class="w-full h-full flex items-center justify-center text-slate-700">
+                                    <i class="fa-solid fa-box-open text-2xl"></i>
                                 </div>
+                            @endif
+
+                            @if($product->category)
+                                <span class="absolute top-2 left-2 bg-sky-500/20 text-sky-400 border border-sky-500/30 text-[8px] sm:text-[9px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                    {{ $product->category->name }}
+                                </span>
                             @endif
                         </div>
 
-                        <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                        <!-- Details Box -->
+                        <div class="p-2.5 sm:p-3 flex flex-col flex-1 justify-between space-y-2">
                             <div>
-                                <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider">{{ $product->category->name ?? 'Marketplace' }}</span>
-                                <a href="{{ route('catalog.show', $product->slug) }}" class="block font-heading font-bold text-sm text-white hover:text-sky-400 transition-colors line-clamp-2 mt-1">
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-0.5">
+                                    <span class="flex items-center gap-1 text-[9px] sm:text-[10px]">
+                                        <span class="text-slate-300 font-medium truncate max-w-[70px] sm:max-w-[110px]">{{ $product->store->name ?? 'Vendor' }}</span>
+                                        <i class="fa-solid fa-circle-check text-sky-400 text-[8px] sm:text-[9px]"></i>
+                                    </span>
+                                    <span class="text-amber-400 font-bold text-[9px] sm:text-[10px] flex items-center gap-0.5">
+                                        <i class="fa-solid fa-star text-[7px] sm:text-[8px]"></i> 5.0
+                                    </span>
+                                </div>
+                                <h3 class="font-bold text-white text-[11px] sm:text-xs truncate group-hover:text-sky-400 transition-colors" title="{{ $product->name }}">
                                     {{ $product->name }}
-                                </a>
+                                </h3>
                             </div>
 
-                            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1" onclick="event.stopPropagation()">
                                 <div>
-                                    <span class="text-[10px] text-slate-400 uppercase font-semibold block">Price</span>
-                                    <span class="font-heading font-black text-lg text-emerald-400">${{ number_format($product->base_price, 2) }}</span>
+                                    <span class="text-xs sm:text-sm font-black text-emerald-400 font-heading">${{ number_format($product->base_price, 2) }}</span>
                                 </div>
+                                <div class="flex items-center gap-1 sm:gap-1.5">
+                                    <!-- Remove from Wishlist -->
+                                    <form action="{{ route('wishlist.toggle') }}" method="POST" class="inline" onclick="event.stopPropagation()">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <button type="submit" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 hover:bg-rose-500 hover:text-white transition-all" title="Remove from Wishlist">
+                                            <i class="fa-solid fa-trash-can text-[10px] sm:text-xs"></i>
+                                        </button>
+                                    </form>
 
-                                <form action="{{ route('cart.add') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="px-3.5 py-2 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-sky-500/10 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-cart-plus"></i> Add
-                                    </button>
-                                </form>
+                                    <!-- Add to Cart -->
+                                    <form action="{{ route('cart.add') }}" method="POST" class="inline" onclick="event.stopPropagation()">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-300 hover:text-sky-400 hover:border-sky-500/40 hover:bg-sky-500/10 transition-all" title="Add to Cart">
+                                            <i class="fa-solid fa-cart-plus text-[10px] sm:text-xs"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Buy Button -->
+                                    <a href="{{ route('catalog.show', $product->slug) }}" onclick="event.stopPropagation()" class="bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-[10px] sm:text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl transition-all shadow-md shadow-sky-500/20">
+                                        Buy
+                                    </a>
+                                </div>
                             </div>
                         </div>
+
                     </div>
                 @endif
             @endforeach

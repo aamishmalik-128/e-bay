@@ -27,6 +27,7 @@ use App\Http\Controllers\Buyer\OrderHistoryController;
 use App\Http\Controllers\Buyer\ReviewController;
 use App\Http\Controllers\Buyer\DisputeTicketController;
 use App\Http\Controllers\Buyer\LiveTrackingController;
+use App\Http\Controllers\Buyer\ChatController as BuyerChat;
 
 use App\Http\Controllers\Rider\DashboardController as RiderDashboard;
 use App\Http\Controllers\Rider\OrderPoolController as RiderPool;
@@ -56,9 +57,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
 
-    // Order History
+    // Order History & Chat
     Route::get('/my-orders', [OrderHistoryController::class, 'index'])->name('buyer.orders.index');
     Route::get('/my-orders/{order}', [OrderHistoryController::class, 'show'])->name('buyer.orders.show');
+    Route::get('/my-orders/{order}/chat', [BuyerChat::class, 'show'])->name('buyer.chat.show');
+    Route::post('/my-orders/{order}/chat', [BuyerChat::class, 'sendMessage'])->name('buyer.chat.send');
 
     // Reviews & Disputes
     Route::post('/review/store', [ReviewController::class, 'store'])->name('buyer.reviews.store');

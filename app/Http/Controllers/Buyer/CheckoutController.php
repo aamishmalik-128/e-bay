@@ -16,7 +16,7 @@ class CheckoutController extends Controller
     {
         $cart = session()->get('cart', []);
         if (empty($cart)) {
-            return redirect()->route('cart.index')->with('warning', 'Your shopping cart is empty.');
+            return redirect()->route('home')->with('info', 'Your shopping cart is empty.');
         }
 
         $subtotal = 0;
